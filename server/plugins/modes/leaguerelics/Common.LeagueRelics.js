@@ -122,12 +122,21 @@ function highestTier(player) {
   return Object.keys(chosen(player)).reduce((highest, tier) => Math.max(highest, Number(tier)), -1);
 }
 
+/**
+ * LOCAL CHANGE: when true, picking any one relic in a tier gives the character every relic of that
+ * tier (the relic screen still shows a single selection). Set to false for the stock one-per-tier rule.
+ */
+const ALL_RELICS_IN_PICKED_TIER = true;
+
 /** Whether the character chose relic `key` in its own league's catalog. */
 function hasRelic(player, key) {
   const type = leagueOf(player);
   if (type === null) return false;
   const picks = chosen(player);
-  if (catalog(type).tiers.some((tier, tierIndex) => tier.relics[picks[tierIndex] - 1]?.key === key)) return true;
+  const holds = ALL_RELICS_IN_PICKED_TIER
+    ? (tier, tierIndex) => picks[tierIndex] !== undefined && tier.relics.some((relic) => relic?.key === key)
+    : (tier, tierIndex) => tier.relics[picks[tierIndex] - 1]?.key === key;
+  if (catalog(type).tiers.some(holds)) return true;
   return reloadedPick(player, type, picks)?.key === key;
 }
 
