@@ -109,7 +109,7 @@
     "alreadyUnlocked": { "text": "You have already unlocked that combat mastery.", "source": "ours" },
     "needsPrevious": { "text": "You need to unlock {previous} first.", "source": "ours" },
     "noPoints": { "text": "You don't have a Combat Mastery point to spend.", "source": "ours" },
-    "masteryUsage": { "text": "Use ::mastery, ::mastery <melee|ranged|magic> <tier 1-6> or ::mastery point <1-10>.", "source": "ours" },
+    "masteryUsage": { "text": "Use ::mastery, ::mastery <melee|ranged|magic> <tier 1-6>, ::mastery point <1-10>, ::mastery add <n> or ::mastery max.", "source": "ours" },
     "masteryStatus": { "text": "Combat masteries: Melee {melee}, Ranged {ranged}, Magic {magic} (passives to tier {passive}); points {available} to spend of {earned} earned; challenges done: {challenges}.", "source": "ours" },
     "challengeNone": { "text": "none", "source": "ours" },
     "pointAwarded": { "text": "Awarded combat mastery challenge {key}.", "source": "ours" },

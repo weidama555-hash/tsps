@@ -15,6 +15,11 @@ const PROGRESS_ATTRIBUTE = "league:mastery-progress";
 
 const STYLE_KEYS = ["melee", "ranged", "magic"];
 
+/** LOCAL CHANGE: extra Combat Mastery points added by `::mastery add|max`, on top of the challenges' points. */
+const BONUS_ATTRIBUTE = "league:mastery-bonus-points";
+/** A point buys one tier, and every style has six: the most points anyone can spend. */
+const MAX_POINTS = STYLE_KEYS.length * 6;
+
 let api = null;
 let core = null;
 let data = null;
@@ -121,8 +126,14 @@ function pointsEarned(player) {
   return value && typeof value === "object" && !Array.isArray(value) ? value : {};
 }
 
+/** Bonus points (`::mastery add|max`). */
+function bonus(player) {
+  return Math.max(0, Number(player.getAttribute(BONUS_ATTRIBUTE)) | 0);
+}
+
+/** Points earned: the challenges done, plus the bonus points. */
 function earned(player) {
-  return Object.keys(pointsEarned(player)).length;
+  return Object.keys(pointsEarned(player)).length + bonus(player);
 }
 
 function spent(player) {
@@ -161,8 +172,8 @@ function message(key, values = {}) {
 
 module.exports = {
   init, isEchoes, ownsPanelButton, emptyMasteries, masteries, style, styleOfCombatType, mastery, required, tier, has, effect,
-  passiveTier, passive, passiveEffect, pointsEarned, earned, spent, available, progress, maxHit, uid, message,
-  MASTERIES_ATTRIBUTE, POINTS_ATTRIBUTE, PROGRESS_ATTRIBUTE, STYLE_KEYS,
+  passiveTier, passive, passiveEffect, pointsEarned, bonus, earned, spent, available, progress, maxHit, uid, message,
+  BONUS_ATTRIBUTE, MAX_POINTS, MASTERIES_ATTRIBUTE, POINTS_ATTRIBUTE, PROGRESS_ATTRIBUTE, STYLE_KEYS,
   get data() { return data; },
   get api() { return api; },
   get core() { return core; },

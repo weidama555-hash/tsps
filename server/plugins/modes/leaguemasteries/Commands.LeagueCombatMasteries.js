@@ -29,6 +29,17 @@ function masteryCommand({ player, parts }) {
     status(player);
     return true;
   }
+  if (what === "add" || what === "max") {
+    const wanted = what === "max" ? Common.MAX_POINTS : Number(parts[2] ?? 1);
+    if (!Number.isInteger(wanted) || wanted < 1) {
+      player.sendMessage(Common.message("masteryUsage"));
+      return true;
+    }
+    const granted = Points.addBonus(player, wanted);
+    player.sendMessage(granted > 0 ? `Added ${granted} bonus combat mastery point(s).` : `You already have the most points you can spend (${Common.MAX_POINTS}).`);
+    status(player);
+    return true;
+  }
   if (what === "point") {
     const entry = Points.challenges()[Number(parts[2]) - 1];
     if (!entry || !Number.isInteger(Number(parts[2]))) {
@@ -61,5 +72,5 @@ function masteriesCommand({ player }) {
 module.exports = function attach(api) {
   api.registerCommand("masteries", masteriesCommand, api.core.PlayerRights.NONE, "Open your combat masteries");
   api.registerCommand("mastery", masteryCommand, api.core.PlayerRights.DEVELOPER,
-    "Your combat masteries; unlock one: ::mastery <melee|ranged|magic> <tier 1-6>; earn a point: ::mastery point <1-10>");
+    "Your combat masteries; unlock one: ::mastery <melee|ranged|magic> <tier 1-6>; earn a point: ::mastery point <1-10>; bonus points: ::mastery add <n> | ::mastery max (up to 18)");
 };

@@ -43,6 +43,16 @@ function award(player, key) {
   return true;
 }
 
+/** LOCAL CHANGE: adds up to `count` bonus points without passing the 18 a character can spend. Returns how many. */
+function addBonus(player, count) {
+  const granted = Math.min(Math.max(0, Common.MAX_POINTS - Common.earned(player)), Math.floor(count));
+  if (!(granted > 0)) return 0;
+  player.setAttribute(Common.BONUS_ATTRIBUTE, Common.bonus(player) + granted);
+  sendPoints(player);
+  player.sendMessage(Common.data.notifications.pointEarned.text);
+  return granted;
+}
+
 function npcName(npc) {
   return npc?.getCurrentDefinition?.()?.getName?.() ?? npc?.getDefinition?.()?.getName?.() ?? null;
 }
@@ -102,6 +112,7 @@ function login({ player }) {
 
 module.exports = function attach(api) {
   api.persistAttribute(Common.POINTS_ATTRIBUTE, {});
+  api.persistAttribute(Common.BONUS_ATTRIBUTE, 0);
   api.persistAttribute(Common.PROGRESS_ATTRIBUTE, {});
   api.onNpcDeath(npcDeath);
   api.onPlayerLevelUp(levelUp);
@@ -109,6 +120,7 @@ module.exports = function attach(api) {
 };
 
 module.exports.award = award;
+module.exports.addBonus = addBonus;
 module.exports.challenge = challenge;
 module.exports.challenges = challenges;
 module.exports.sendPoints = sendPoints;

@@ -44,6 +44,15 @@ function grantPoint(player) {
   player.sendMessage(Common.message(earned === 1 ? "firstEarned" : "earned", { count: Common.spendable(player) }));
 }
 
+/** LOCAL CHANGE: `count` pact points at once (the earned varp once, one line with the points left to spend). */
+function grantPoints(player, count) {
+  const before = Common.earned(player);
+  const earned = before + count;
+  player.setAttribute(Common.POINTS_ATTRIBUTE, earned);
+  player.getPacketSender().sendConfig(Common.ids.varps.earned, earned);
+  player.sendMessage(Common.message(before === 0 ? "firstEarned" : "earned", { count: Common.spendable(player) }));
+}
+
 /** One reset from a reset task, once a task: the resets varbit, then the captured line. */
 function grantReset(player, taskId) {
   const given = Common.rewards(player);
@@ -93,4 +102,4 @@ module.exports = function attach(api) {
   api.onCustomEvent("league:pact-effect", answerEffect);
 };
 
-Object.assign(module.exports, { grantPoint, grantReset });
+Object.assign(module.exports, { grantPoint, grantPoints, grantReset });

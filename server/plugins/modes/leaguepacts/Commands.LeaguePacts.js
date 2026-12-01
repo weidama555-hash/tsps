@@ -16,14 +16,16 @@ function status(player) {
   }));
 }
 
-/** Earns pact points up to the spending cap, one at a time through the real path. Returns how many. */
-function maxPoints(player) {
-  let granted = 0;
-  while (Common.earned(player) < Common.data.spendCap) {
-    Points.grantPoint(player);
-    granted += 1;
-  }
+/** Earns up to `count` pact points at once, without passing the cap on spending. Returns how many. */
+function addPoints(player, count) {
+  const granted = Math.min(Math.max(0, Common.data.spendCap - Common.earned(player)), Math.floor(count));
+  if (granted > 0) Points.grantPoints(player, granted);
   return granted;
+}
+
+/** Earns points up to the spending cap. Returns how many. */
+function maxPoints(player) {
+  return addPoints(player, Common.data.spendCap);
 }
 
 function unlockAllPacts(request) {
@@ -38,7 +40,11 @@ function pactsCommand({ player, parts }) {
     return true;
   }
   const what = String(parts[1] ?? "").trim().toLowerCase();
-  if (what === "point") Points.grantPoint(player);
+  if (what === "point") {
+    const count = parts[2] === undefined ? 1 : Number(parts[2]);
+    if (!Number.isInteger(count) || count < 1) player.sendMessage("Use ::pacts point [how many].");
+    else if (addPoints(player, count) === 0) player.sendMessage(`You already have the most pact points you can spend (${Common.data.spendCap}).`);
+  }
   else if (what === "buy") Interface.buy(player, Number(parts[2]));
   else if (what === "reset") Interface.reset(player);
   else if (what === "max") maxPoints(player);
@@ -49,5 +55,5 @@ function pactsCommand({ player, parts }) {
 module.exports = function attach(api) {
   api.onCustomEvent("league:dev-unlock-all", unlockAllPacts);
   api.registerCommand("pacts", pactsCommand, api.core.PlayerRights.DEVELOPER,
-    "Your pacts, points and resets; ::pacts point, ::pacts max, ::pacts buy <node>, ::pacts reset");
+    "Your pacts, points and resets; ::pacts point [n], ::pacts max, ::pacts buy <node>, ::pacts reset");
 };
