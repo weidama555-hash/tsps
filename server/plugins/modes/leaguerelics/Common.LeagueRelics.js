@@ -128,6 +128,23 @@ function highestTier(player) {
  */
 const ALL_RELICS_IN_PICKED_TIER = true;
 
+/** Whether relic `slot` (1-3) of `tier` (0-7) counts as held: the tier's pick, or (local rule) any relic of a picked tier. */
+function holdsSlot(player, tier, slot) {
+  const picked = chosen(player)[tier];
+  return picked === slot || (ALL_RELICS_IN_PICKED_TIER && picked !== undefined);
+}
+
+/** Every relic the character holds in its league's catalog (a tier's pick, or the whole tier under the local rule). */
+function heldRelics(player, type) {
+  const held = [];
+  catalog(type).tiers.forEach((tier, tierIndex) => {
+    tier.relics.forEach((relicEntry, index) => {
+      if (relicEntry && holdsSlot(player, tierIndex, index + 1)) held.push(relicEntry);
+    });
+  });
+  return held;
+}
+
 /** Whether the character chose relic `key` in its own league's catalog. */
 function hasRelic(player, key) {
   const type = leagueOf(player);
@@ -288,7 +305,8 @@ function message(key, values = {}, type = null) {
 }
 
 module.exports = {
-  init, leagueOf, catalog, league, relic, chosen, points, highestTier, hasRelic, effectActive, reloadedPick,
+  init, leagueOf, catalog, league, relic, chosen, points, highestTier, hasRelic, holdsSlot, heldRelics, effectActive, reloadedPick,
+  ALL_RELICS_IN_PICKED_TIER,
   RELOADED_ATTRIBUTE, reloadedTiers, cacheLeague, slug, ids, message, maxHitFor, restoreSpecial, bankHasRoom, bank, noted, multipliable,
   multipliedLoot, isPotion, hasStackableSecondary, batchActions, derivedHit, isBuildingDerivedHit,
   RELICS_ATTRIBUTE, structIds,

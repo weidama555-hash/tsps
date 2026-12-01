@@ -63,7 +63,7 @@ function viewState(player, type, tier, relicSlot) {
   const states = ui().viewStates;
   const picked = Common.chosen(player)[tier];
   const reloaded = Common.reloadedPick(player, type);
-  if (picked === relicSlot || reloaded === Common.relic(type, tier, relicSlot)) return states.unlocked;
+  if (Common.holdsSlot(player, tier, relicSlot) || reloaded === Common.relic(type, tier, relicSlot)) return states.unlocked;
   if (picked !== undefined) {
     // Reloaded's extra pick may still take it: chosen tiers stay open to that one choice.
     const reloadedWhy = Unlock.reloadedRefusal(player, type, tier, relicSlot, true);
