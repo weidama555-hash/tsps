@@ -25,12 +25,28 @@ function init(pluginApi) {
   data = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "data", "league-combat-masteries.json"), "utf8"));
 }
 
-/** Whether the player is a character of the league these masteries belong to (Raging Echoes). */
-function isEchoes(player) {
-  if (player?.isPlayer?.() !== true) return false;
+/**
+ * LOCAL CHANGE: leagues besides Raging Echoes whose characters also get the combat masteries
+ * (6 = Demonic Pacts). Set to [] for the stock Raging Echoes only rule.
+ */
+const ALSO_IN_LEAGUES = [6];
+
+function leagueTypeOf(player) {
   const query = { player, league: null };
   api.emitCustomEvent("league:profile", query);
-  return Number(query.league) === data.league;
+  return Number(query.league);
+}
+
+/** Whether the player has the masteries: a Raging Echoes character, or one of ALSO_IN_LEAGUES. */
+function isEchoes(player) {
+  if (player?.isPlayer?.() !== true) return false;
+  const type = leagueTypeOf(player);
+  return type === data.league || ALSO_IN_LEAGUES.includes(type);
+}
+
+/** Whether the player's league is Raging Echoes itself, whose side panel button opens the masteries. */
+function ownsPanelButton(player) {
+  return player?.isPlayer?.() === true && leagueTypeOf(player) === data.league;
 }
 
 function emptyMasteries() {
@@ -144,7 +160,7 @@ function message(key, values = {}) {
 }
 
 module.exports = {
-  init, isEchoes, emptyMasteries, masteries, style, styleOfCombatType, mastery, required, tier, has, effect,
+  init, isEchoes, ownsPanelButton, emptyMasteries, masteries, style, styleOfCombatType, mastery, required, tier, has, effect,
   passiveTier, passive, passiveEffect, pointsEarned, earned, spent, available, progress, maxHit, uid, message,
   MASTERIES_ATTRIBUTE, POINTS_ATTRIBUTE, PROGRESS_ATTRIBUTE, STYLE_KEYS,
   get data() { return data; },

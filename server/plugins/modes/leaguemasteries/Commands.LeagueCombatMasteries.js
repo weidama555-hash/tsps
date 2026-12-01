@@ -7,6 +7,7 @@
 const Common = require("./Common.LeagueCombatMasteries");
 const Points = require("./Points.LeagueCombatMasteries");
 const Unlock = require("./Unlock.LeagueCombatMasteries");
+const Interface = require("./Interface.LeagueCombatMasteries");
 
 function status(player) {
   const tiers = Common.masteries(player);
@@ -47,7 +48,18 @@ function masteryCommand({ player, parts }) {
   return true;
 }
 
+/** `::masteries`: opens the combat mastery screen for any player who has the masteries (any rank). */
+function masteriesCommand({ player }) {
+  if (!Common.isEchoes(player)) {
+    player.sendMessage(Common.message("notLeague"));
+    return true;
+  }
+  Interface.show(player, false);
+  return true;
+}
+
 module.exports = function attach(api) {
+  api.registerCommand("masteries", masteriesCommand, api.core.PlayerRights.NONE, "Open your combat masteries");
   api.registerCommand("mastery", masteryCommand, api.core.PlayerRights.DEVELOPER,
     "Your combat masteries; unlock one: ::mastery <melee|ranged|magic> <tier 1-6>; earn a point: ::mastery point <1-10>");
 };

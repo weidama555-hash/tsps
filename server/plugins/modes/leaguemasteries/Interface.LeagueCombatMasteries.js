@@ -31,17 +31,26 @@ function nodeOf(slot) {
   return null;
 }
 
-function open({ player }) {
-  if (!Common.isEchoes(player)) return false;
+/** Opens the modal and arms its clicks; `fromPanel` also clears the side panel's highlight (the button's own open). */
+function show(player, fromPanel) {
   const { group, clickzones, clickzoneSlots, menuFrame, menuFrameSlots, tabs, tabSlots, highlight, highlightScript } = ui();
   const sender = player.getPacketSender();
   sender.sendInterface(group);
   sender.sendInterfaceFlagsRange(Common.uid(group, clickzones), clickzoneSlots[0], clickzoneSlots[1], FLAGS_OP1);
   sender.sendInterfaceFlagsRange(Common.uid(group, menuFrame), menuFrameSlots[0], menuFrameSlots[1], FLAGS_OP1);
   sender.sendInterfaceFlagsRange(Common.uid(group, tabs), tabSlots[0], tabSlots[1], FLAGS_OP1);
-  sender.sendInterfaceScript(highlightScript, [Common.uid(highlight[0], highlight[1])]);
+  if (fromPanel) sender.sendInterfaceScript(highlightScript, [Common.uid(highlight[0], highlight[1])]);
   viewing.set(player, -1);
   return true;
+}
+
+/**
+ * The side panel's mastery button. Only Raging Echoes' panel has it: on another league's panel (Demonic
+ * Pacts) the same button opens that league's own screen, so it is left alone (`::masteries` opens this one).
+ */
+function open({ player }) {
+  if (!Common.isEchoes(player) || !Common.ownsPanelButton(player)) return false;
+  return show(player, true);
 }
 
 function tab({ player, slot }) {
@@ -103,3 +112,4 @@ module.exports = function attach(api) {
 };
 
 module.exports.nodeOf = nodeOf;
+module.exports.show = show;
