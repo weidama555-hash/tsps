@@ -118,7 +118,8 @@ function present(player, type, area) {
 function complete(player, type, area, slot) {
   const { varbits, notifications } = Common.data;
   const sender = player.getPacketSender();
-  sender.sendVarbit(varbits.selection[slot], area.id);
+  // The client has five slot varbits; an area past them is open all the same (see unlockAll).
+  if (varbits.selection[slot] !== undefined) sender.sendVarbit(varbits.selection[slot], area.id);
   completeAreaContent(player, type, area.id);
   player.sendMessage(Common.message("unlocked", { colour: Common.colourHex(type), area: area.name }));
   require("./Interface.LeagueAreaUnlocks").open({ player });
@@ -173,16 +174,29 @@ function unlock(player, areaId) {
 function unlockAll(player) {
   const type = Common.leagueOf(player);
   if (type === null) return [];
-  const list = Common.unlocked(player);
-  const added = Common.league(type).areas.filter((id) => !list.includes(id));
-  for (const id of added) {
+  return forceUnlock(player, Common.league(type).areas);
+}
+
+/**
+ * Developer: the given areas (ids), past the slots, tasks and fixed first pick, and including an area the
+ * league does not offer. Each gets its content and `league:area-unlocked`, but none of the presentation.
+ * Returns the names added; an area already unlocked is skipped.
+ */
+function forceUnlock(player, ids) {
+  const type = Common.leagueOf(player);
+  if (type === null) return [];
+  const added = [];
+  for (const id of ids) {
+    const list = Common.unlocked(player);
+    if (list.includes(id) || !Common.area(id)) continue;
     list.push(id);
     player.setAttribute(Common.AREAS_ATTRIBUTE, [...list]);
     Common.api.emitCustomEvent("league:area-unlocked", { player, league: type, area: id, slot: list.length - 1 });
     completeAreaContent(player, type, id);
+    added.push(Common.area(id).name);
   }
   sendState(player, type);
-  return added.map((id) => Common.area(id).name);
+  return added;
 }
 
 /** An award that reaches the next slot's tasks shows the popup once (captures 227/00075, 00196). */
@@ -242,4 +256,4 @@ module.exports = function attach(api) {
   api.onCustomEvent("league:area-at", answerAreaAt);
 };
 
-Object.assign(module.exports, { unlock, unlockAll, refusal, state, sendState });
+Object.assign(module.exports, { unlock, unlockAll, forceUnlock, refusal, state, sendState });

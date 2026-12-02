@@ -166,19 +166,27 @@ function tasks(player) {
   return query.tasks | 0;
 }
 
-/** The tasks slot `slot` (0-4) needs: 0 for the defaults, else the league's thresholds in order; null past the last. */
+/**
+ * The tasks slot `slot` needs: 0 for the defaults, else the league's thresholds in order.
+ * LOCAL CHANGE: past the last threshold every further slot needs that last one's tasks (stock: null).
+ */
 function thresholdFor(type, slot) {
   const rules = league(type);
   if (!rules) return null;
   if (slot < rules.defaults.length) return 0;
-  const threshold = rules.thresholds[slot - rules.defaults.length];
+  const index = Math.min(slot - rules.defaults.length, rules.thresholds.length - 1);
+  const threshold = rules.thresholds[index];
   return Number.isInteger(threshold) ? threshold : null;
 }
 
-/** The next pick: { slot, tasks } (the tasks it needs), or null when every slot is filled. */
+/**
+ * The next pick: { slot, tasks } (the tasks it needs), or null once every area the league offers is unlocked.
+ * LOCAL CHANGE: no cap on the number of unlocked areas (stock: `data.maxUnlocked`, 5).
+ */
 function nextSlot(type, player) {
-  const slot = unlocked(player).length;
-  if (slot >= data.maxUnlocked) return null;
+  const owned = unlocked(player);
+  if (league(type)?.areas.every((id) => owned.includes(id))) return null;
+  const slot = owned.length;
   const needed = thresholdFor(type, slot);
   return needed === null ? null : { slot, tasks: needed };
 }

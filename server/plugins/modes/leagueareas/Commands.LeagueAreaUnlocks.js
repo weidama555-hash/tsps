@@ -1,7 +1,8 @@
 /**
  * Developer command: `::areas` lists your areas, the next unlock and where you stand;
- * `::areas <id|name>` unlocks one through the usual checks; `::areas all` (and `::leagueunlock`) every one, past
- * the league's slots. (`::area` is AdminCommands' Area-class debug.)
+ * `::areas <id|name>[, <id|name>...]` unlocks those areas past the slots, tasks and first pick (LOCAL CHANGE: stock
+ * used the usual checks); `::areas all` (and `::leagueunlock`) every area the league offers. (`::area` is
+ * AdminCommands' Area-class debug.)
  */
 const Common = require("./Common.LeagueAreaUnlocks");
 const Regions = require("./Regions.LeagueAreaUnlocks");
@@ -32,12 +33,18 @@ function areaCommand({ player, parts }) {
     player.sendMessage(added.length ? `Unlocked: ${added.join(", ")}.` : "Every area is unlocked already.");
     return true;
   }
-  const area = /^\d+$/.test(argument) ? Common.area(Number(argument)) : Common.areaByName(argument);
-  if (!area) {
-    player.sendMessage(Common.message("noArea", { name: argument }));
-    return true;
+  const ids = [];
+  for (const entry of argument.split(",").map((text) => text.trim()).filter(Boolean)) {
+    const area = /^\d+$/.test(entry) ? Common.area(Number(entry)) : Common.areaByName(entry);
+    if (!area) {
+      player.sendMessage(Common.message("noArea", { name: entry }));
+      continue;
+    }
+    ids.push(area.id);
   }
-  Unlock.unlock(player, area.id);
+  const added = Unlock.forceUnlock(player, ids);
+  if (added.length) player.sendMessage(`Unlocked: ${added.join(", ")}.`);
+  else if (ids.length) player.sendMessage(Common.message("alreadyUnlocked"));
   return true;
 }
 
@@ -48,5 +55,5 @@ function unlockAllAreas(request) {
 
 module.exports = function attach(api) {
   api.onCustomEvent("league:dev-unlock-all", unlockAllAreas);
-  api.registerCommand("areas", areaCommand, api.core.PlayerRights.DEVELOPER, "List your league areas, or unlock one: ::areas [id or name|all]");
+  api.registerCommand("areas", areaCommand, api.core.PlayerRights.DEVELOPER, "List your league areas, or unlock them past the limits: ::areas [id or name, ...|all]");
 };
